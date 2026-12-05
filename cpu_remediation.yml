@@ -1,0 +1,11 @@
+# Lab remediation: stop a runaway process by name (value is checked by the policy gate first)
+- name: CPU remediation
+  hosts: all
+  become: true
+  vars:
+    process_name: stress-ng
+  tasks:
+    - name: Stop runaway process
+      ansible.builtin.command: pkill -x {{ process_name }}
+      register: result
+      failed_when: result.rc not in [0, 1]   # rc 1 = nothing matched
